@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Great Mountain College | Institutional Management</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;800&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+:root {
+    --primary: #2563eb;
+    --bg-dark: #0f172a;
+    --glass: rgba(255, 255, 255, 0.03);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --accent: #10b981;
+    --danger: #ef4444;
+}
+
+* { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; transition: all 0.3s ease; }
+
+body {
+    margin: 0;
+    background: var(--bg-dark);
+    color: #e2e8f0;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* --- PREMIUM LOGIN PAGE --- */
+#loginPage{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+display:flex;
+align-items:center;
+justify-content:center;
+z-index:2000;
+background:url('https://images.unsplash.com/photo-1541339907198-e08756ebafe3?auto=format&fit=crop&q=80&w=2070') center/cover;
+}
+
+#loginPage::before{
+content:'';
+position:absolute;
+width:100%;
+height:100%;
+background:radial-gradient(circle,rgba(15,23,42,.7)0%,#0f172a 100%);
+}
+
+.login-card{
+position:relative;
+background:rgba(255,255,255,.05);
+backdrop-filter:blur(30px);
+border:1px solid var(--glass-border);
+padding:60px 40px;
+border-radius:40px;
+text-align:center;
+width:90%;
+max-width:420px;
+box-shadow:0 40px 100px rgba(0,0,0,.6);
+}
+
+/* ANIMATED LOGO */
+
+.login-card img{
+width:120px;
+border-radius:50%;
+margin-bottom:20px;
+animation:logoFloat 3s ease-in-out infinite;
+}
+
+@keyframes logoFloat{
+0%{transform:translateY(0)}
+50%{transform:translateY(-12px)}
+100%{transform:translateY(0)}
+}
+
+
+/* --- SIDEBAR & LAYOUT --- */
+.sidebar {
+    width: 280px; height: 100vh; position: fixed; left: 0; top: 0;
+    background: rgba(15, 23, 42, 0.95);
+    border-right: 1px solid var(--glass-border);
+    padding: 40px 25px; z-index: 100;
+}
+
+.main-content { margin-left: 280px; padding: 40px; }
+
+.system-logo{
+width:120px;
+border-radius:50%;
+display:block;
+margin:auto;
+margin-bottom:10px;
+animation:logoFloat 4s ease-in-out infinite;
+}
+.logo-text{
+text-align:center;
+font-family:'Outfit';
+font-size:14px;
+font-weight:600;
+margin-bottom:30px;
+}
+/* --- GLASS CARDS --- */
+.glass-panel {
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 30px;
+    margin-bottom: 25px;
+}
+
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+
+.stat-box {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    padding: 25px; border-radius: 20px;
+    text-align: center;
+}
+
+.stat-box h3 { font-size: 1.8rem; margin-bottom: 5px; font-family: 'Outfit'; }
+.stat-box p { font-size: 0.75rem; color: #94a3b8; letter-spacing: 1px; font-weight: 700; }
+
+/* --- TABLES & INPUTS --- */
+table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+th { text-align: left; padding: 15px; color: #64748b; font-size: 0.8rem; border-bottom: 1px solid var(--glass-border); }
+td { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.02); font-size: 0.9rem; }
+
+input, select {
+    width: 100%; padding: 14px; margin-bottom: 15px;
+    background: rgba(15, 23, 42, 0.6); border: 1px solid var(--glass-border);
+    border-radius: 12px; color: #fff;
+}
+
+.btn-primary { 
+    background: var(--primary); color: white; border: none; padding: 14px 28px; 
+    border-radius: 12px; font-weight: 800; cursor: pointer;
+}
+
+.btn-success { background: var(--accent); color: white; border: none; padding: 12px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+.btn-danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid var(--danger); padding: 5px 12px; border-radius: 8px; cursor: pointer; }
+
+.badge { padding: 4px 10px; border-radius: 6px; font-size: 10px; font-weight: 800; }
+.paid { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+.pending { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<section id="loginPage">
+    <div class="login-card">
+        <img src="Mount.png" alt="Logo">
+        <h2>Welcome Back</h2>
+        <p style="color: #64748b; margin-bottom: 30px;">Great Mountain College Management</p>
+        <form id="loginForm">
+            <input id="loginUser" placeholder="Administrator Username" required>
+            <input id="loginPass" type="password" placeholder="Secure Password" required>
+            <input id="cashierInput" placeholder="Cashier Name" required>
+            <button type="submit" class="btn-primary" style="width: 100%; margin-top: 10px;">AUTHORIZE ACCESS</button>
+        </form>
+    </div>
+</section>
+
+<div id="mainSystem" class="hidden">
+
+<div class="sidebar">
+
+<img src="Mount.png" class="system-logo">
+
+<div class="logo-text">
+Great Mountain College Fees
+</div>
+        <div style="display:flex; flex-direction: column; gap: 10px;">
+            <button onclick="showSec('dashboard')" class="btn-primary" style="background:transparent; text-align:left; border: 1px solid var(--glass-border);"><i class="fas fa-chart-pie"></i> Dashboard</button>
+            <button onclick="showSec('studentsSec')" class="btn-primary" style="background:transparent; text-align:left; border: 1px solid var(--glass-border);"><i class="fas fa-user-graduate"></i> Registry</button>
+            <button onclick="showSec('paymentsSec')" class="btn-primary" style="background:transparent; text-align:left; border: 1px solid var(--glass-border);"><i class="fas fa-file-invoice-dollar"></i> Payments</button>
+        </div>
+    </div>
+
+    <main class="main-content">
+        <div id="dashboard" class="section">
+            <div class="stat-grid">
+                <div class="stat-box"> <h3 id="dStudents">0</h3> <p>STUDENTS</p> </div>
+                <div class="stat-box"> <h3 id="dCollected" style="color:var(--accent)">$0</h3> <p>COLLECTED</p> </div>
+                <div class="stat-box"> <h3 id="dOutstanding" style="color:var(--danger)">$0</h3> <p>OUTSTANDING</p> </div>
+                <div class="stat-box"> <h3 id="dCredits" style="color:var(--primary)">$0</h3> <p>CREDITS</p> </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 2fr 1fr; gap: 25px;">
+                <div class="glass-panel">
+                    <h3 style="font-family: 'Outfit'; margin-bottom: 20px;">Financial Overview</h3>
+                    <canvas id="feesChart" height="150"></canvas>
+                </div>
+                <div class="glass-panel">
+                    <h3 style="font-family: 'Outfit'; margin-bottom: 20px;">Levels</h3>
+                    <div style="padding: 20px 0; border-bottom: 1px solid var(--glass-border); display:flex; justify-content: space-between;">
+                        <span>O Level</span> <strong id="oCount">0</strong>
+                    </div>
+                    <div style="padding: 20px 0; display:flex; justify-content: space-between;">
+                        <span>A Level</span> <strong id="aCount">0</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="studentsSec" class="section hidden">
+            <div style="display:grid; grid-template-columns: 1fr 2fr; gap: 25px;">
+                <div class="glass-panel">
+                    <h3 style="font-family:'Outfit'; margin-bottom:20px;">Register Student</h3>
+                    <input id="studentName" placeholder="Full Name">
+                    <input id="studentClass" placeholder="Class (e.g. Form 1)">
+                    <button id="addStudentBtn" class="btn-success" style="width:100%">REGISTER</button>
+                </div>
+                <div class="glass-panel">
+                    <h3 style="font-family:'Outfit'; margin-bottom:20px;">Registry List</h3>
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead><tr><th>Name</th><th>Level</th><th>Paid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead>
+                            <tbody id="studentTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="paymentsSec" class="section hidden">
+            <div class="glass-panel">
+                <h3 style="font-family:'Outfit'; margin-bottom:20px;">Process Payment</h3>
+                <div style="display:grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 15px; align-items: end;">
+                    <div><label>Search</label><input id="searchStudent" placeholder="Student Name..."></div>
+                    <div><label>Select</label><select id="paymentStudent"></select></div>
+                    <div><label>Amount ($)</label><input id="paymentAmount" type="number" placeholder="0.00"></div>
+                    <button id="payBtn" class="btn-primary" style="height:48px;">FINALIZE & PRINT</button>
+                </div>
+            </div>
+
+            <div class="glass-panel">
+                <div style="display:flex; justify-content: space-between; align-items:center;">
+                    <h3 style="font-family:'Outfit';">Daily Revenue Report</h3>
+                    <div>
+                        <button onclick="showDailyReport()" class="btn-success">Generate</button>
+                        <button onclick="printDailyReport()" class="btn-primary" style="padding: 12px;">Print PDF</button>
+                    </div>
+                </div>
+                <div id="dailyReport" style="margin-top: 25px;"></div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+// ==================== LOGIC (Preserved Exactly) ====================
+const O_LEVEL_FEE = 270;
+const A_LEVEL_FEE = 300;
+let students=[], transactions=[], cashier="", chart;
+
+function getFee(level){ return level==="A Level"?A_LEVEL_FEE:O_LEVEL_FEE; }
+function getDeviceName(){ return /mobile|android|iphone/i.test(navigator.userAgent)?"Phone":"Laptop"; }
+
+// Local Storage
+function saveLocal(){ localStorage.setItem("students",JSON.stringify(students)); localStorage.setItem("transactions",JSON.stringify(transactions)); }
+function loadLocal(){ students=JSON.parse(localStorage.getItem("students"))||[]; transactions=JSON.parse(localStorage.getItem("transactions"))||[]; }
+
+// Firebase (Preserved)
+const firebaseConfig={ apiKey:"AIzaSyBoF0zFTZEjEvYbCSkxn5mu1xZWEKsdaGU", authDomain:"school-fees-system-37ce3.firebaseapp.com", databaseURL:"https://school-fees-system-37ce3-default-rtdb.europe-west1.firebasedatabase.app", projectId:"school-fees-system-37ce3"};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.database();
+
+function saveData(){
+  saveLocal();
+  if(navigator.onLine){
+    db.ref("students").set(students);
+    db.ref("transactions").set(transactions);
+  }
+}
+
+// Firebase Listeners
+db.ref("students").on("value", snapshot=>{ if(snapshot.exists()){ students=snapshot.val(); saveLocal(); updateUI(); } });
+db.ref("transactions").on("value", snapshot=>{ if(snapshot.exists()){ transactions=snapshot.val(); saveLocal(); } });
+
+// LOGIN FIX
+document.getElementById('loginForm').onsubmit = (e) => {
+    e.preventDefault();
+    if(loginUser.value === "Arno" && loginPass.value === "4") {
+        cashier = cashierInput.value;
+        loadLocal();
+        document.getElementById('loginPage').classList.add('hidden');
+        document.getElementById('mainSystem').classList.remove('hidden');
+        updateUI();
+    } else {
+        alert("Invalid Access Credentials");
+    }
+};
+
+// --- Navigation ---
+function showSec(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+}
+
+// --- Original Logic Wrappers ---
+function detectLevel(t){ t=t.toLowerCase(); return (t.includes("lower")||t.includes("upper")||t.includes("6"))?"A Level":"O Level"; }
+
+addStudentBtn.onclick=()=>{ 
+  const n=studentName.value.trim(); 
+  const c=studentClass.value.trim(); 
+  if(!n||!c)return; 
+  students.push({name:n,level:detectLevel(c),paid:0,credit:0}); 
+  saveData(); studentName.value=""; studentClass.value=""; updateUI(); 
+};
+
+searchStudent.oninput=()=>{ 
+  const v=searchStudent.value.toLowerCase(); 
+  paymentStudent.innerHTML=""; 
+  students.forEach((s,i)=>{ if(s.name.toLowerCase().includes(v)){ paymentStudent.innerHTML+=`<option value="${i}">${s.name}</option>`; } }); 
+};
+
+payBtn.onclick=()=>{
+  const i=paymentStudent.value;
+  const a=Number(paymentAmount.value);
+  if(i===""||!a)return;
+  const s=students[i];
+  const fee=getFee(s.level);
+  s.paid += a;
+  s.lastPaymentDate = new Date().toLocaleDateString();
+  if(s.paid > fee){ s.credit += s.paid - fee; s.paid = fee; }
+  saveData();
+  transactions.push({
+    id:"TX-"+Date.now(),
+    student:s.name,
+    amount:a,
+    cashier:cashier,
+    device:getDeviceName(),
+    date:new Date().toLocaleDateString(),
+    time:new Date().toLocaleTimeString()
+  });
+  printReceipt(s,a);
+  paymentAmount.value="";
+  updateUI();
+};
+
+function printReceipt(s,a){
+const date=new Date().toLocaleDateString();
+const ref="R-"+Date.now();
+const w=window.open("","Receipt");
+w.document.write(`
+<html><head><title>Receipt</title><style>body{font-family:'Segoe UI', Arial;margin:40px;} .header{display:flex;justify-content:space-between;border-bottom:3px solid #000;padding-bottom:15px} table{width:100%;border-collapse:collapse;margin-top:20px;} th,td{border:1px solid #ddd;padding:12px;text-align:left;} .total{text-align:right;font-weight:bold;margin-top:25px;font-size:1.2rem;}</style></head>
+<body><div class="header"><div><strong>Great Mountain College</strong><br>Post Office Box 10510, Harare<br>GreatMountain@gmail.com</div><img src="Mount.png" width="80"></div>
+<h1>Official Receipt</h1><p>Date: ${date} | Ref: ${ref} | Cashier: ${cashier}</p><p><strong>Student:</strong> ${s.name} (${s.level})</p><table><tr><th>Description</th><th>Amount</th></tr><tr><td>Tuition Payment</td><td>$${a.toFixed(2)}</td></tr></table><div class="total">Total: $${a.toFixed(2)}</div>
+<p style="text-align:center;margin-top:50px;font-size:0.8rem;">Rising to Excellence | Computer Generated Receipt</p></body></html>
+`);
+w.print();
+}
+
+function updateUI(){
+studentTable.innerHTML=""; paymentStudent.innerHTML="";
+let tp=0,cr=0,o=0,a=0, outstanding=0;
+students.forEach((s,i)=>{
+    const fee=getFee(s.level); 
+    let balance = fee - s.paid; if(balance<0) balance=0;
+    tp+=s.paid; cr+=s.credit; outstanding+=balance;
+    if(s.level==="O Level") o++; else a++;
+    studentTable.innerHTML+=`
+    <tr>
+    <td><strong>${s.name}</strong></td>
+    <td>${s.level}</td>
+    <td>$${s.paid}</td>
+    <td>$${balance}</td>
+    <td><span class="badge ${s.paid>=fee?"paid":"pending"}">${s.paid>=fee?"Paid":"Pending"}</span></td>
+    <td><button class="btn-danger" onclick="deleteStudent(${i})">Del</button></td>
+    </tr>`; paymentStudent.innerHTML+=`<option value="${i}">${s.name}</option>`;
+});
+dStudents.textContent=students.length; dCollected.textContent="$"+tp; dCredits.textContent="$"+cr; dOutstanding.textContent="$"+outstanding;
+oCount.textContent=o; aCount.textContent=a;
+
+if(chart) chart.destroy();
+chart=new Chart(feesChart,{
+    type:"doughnut", 
+    data:{
+        labels:["Collected","Outstanding"],
+        datasets:[{
+            data:[tp,outstanding],
+            backgroundColor: ['#10b981', '#ef4444'], // Green and Red as requested
+            hoverOffset: 4,
+            borderWidth: 0
+        }]
+    },
+    options: {
+        plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8' } } },
+        cutout: '70%'
+    }
+});
+}
+
+function showDailyReport(){
+const today=new Date().toLocaleDateString();
+let html="<h3>Report for " + today + "</h3>"; let total=0;
+transactions.forEach(t=>{ if(t.date===today){ html+=`<div style='border-bottom:1px solid rgba(255,255,255,0.1); padding:10px;'>${t.student}: $${t.amount} (Cashier: ${t.cashier})</div>`; total+=t.amount; } });
+html+=`<div style='margin-top:10px;'><strong>Total: $${total}</strong></div>`;
+dailyReport.innerHTML=html;
+}
+
+function printDailyReport(){ const w=window.open("","Daily Report"); w.document.write(`<h2>Daily Report</h2>${dailyReport.innerHTML}`); w.print(); }
+function deleteStudent(i){ if(confirm("Delete Student?")){ students.splice(i,1); saveData(); updateUI(); } }
+</script>
+</body>
+</html>
